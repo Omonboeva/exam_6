@@ -126,6 +126,3 @@ class Like(models.Model):
         return f"{self.user.username} → {self.post.title}: {self.vote}"
 
 
-from django.db import models
-
-# Create your models here.

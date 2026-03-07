@@ -15,14 +15,7 @@ from .serializers import RegisterSerializer, UserProfileSerializer, ChangePasswo
 
 
 def custom_exception_handler(exc, context):
-    """
-    Barcha xatolarni bir xil formatda qaytaradi:
-    {
-        "success": false,
-        "status_code": 400,
-        "errors": { ... }
-    }
-    """
+
     response = drf_exception_handler(exc, context)
     if response is not None:
         return Response(
@@ -51,7 +44,7 @@ def get_tokens(user):
 
 
 class RegisterView(generics.CreateAPIView):
-    """Yangi foydalanuvchi ro'yxatdan o'tkazish."""
+
     queryset = CustomUser.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
@@ -72,7 +65,7 @@ class RegisterView(generics.CreateAPIView):
 
 
 class LoginView(APIView):
-    """Login va JWT token olish."""
+
     permission_classes = [AllowAny]
 
     @swagger_auto_schema(
@@ -115,7 +108,7 @@ class LoginView(APIView):
 
 
 class LogoutView(APIView):
-    """Refresh tokenni blacklist ga qo'shish."""
+
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
@@ -147,7 +140,7 @@ class LogoutView(APIView):
 
 
 class ProfileView(generics.RetrieveUpdateAPIView):
-    """Profilni ko'rish (GET) va tahrirlash (PUT/PATCH)."""
+
     serializer_class = UserProfileSerializer
     permission_classes = [IsAuthenticated]
 
@@ -160,7 +153,7 @@ class ProfileView(generics.RetrieveUpdateAPIView):
 
 
 class ChangePasswordView(APIView):
-    """Parolni o'zgartirish."""
+
     permission_classes = [IsAuthenticated]
 
     def put(self, request):

@@ -19,15 +19,7 @@ from .serializers import (
 
 
 class PostListCreateView(generics.ListCreateAPIView):
-    """
-    GET  — Postlar ro'yxati
-           ?search=   — title yoki content bo'yicha qidiruv
-           ?author=   — muallif username bo'yicha filter
-           ?ordering= — created_at yoki view_count bo'yicha saralash
-           ?page=     — sahifa raqami
-           ?page_size=— sahifa hajmi
-    POST — Yangi post yaratish (faqat login bo'lganlar)
-    """
+
     filterset_class = PostFilter
     search_fields = ['title', 'content']
     ordering_fields = ['created_at', 'view_count']
@@ -61,12 +53,7 @@ class PostListCreateView(generics.ListCreateAPIView):
 
 
 class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """
-    GET    — Bitta postni ko'rish (view_count oshadi, recent_posts yangilanadi)
-    PUT    — Postni to'liq yangilash (faqat egasi)
-    PATCH  — Postni qisman yangilash (faqat egasi)
-    DELETE — Soft delete (faqat egasi)
-    """
+
     permission_classes = [IsOwnerOrReadOnly]
     pagination_class = None
 
@@ -81,11 +68,11 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
 
-        # View count oshirish (race condition xavfsiz)
+
         Post.objects.filter(pk=instance.pk).update(view_count=instance.view_count + 1)
         instance.refresh_from_db()
 
-        # Login foydalanuvchi uchun recent posts saqlash
+
         if request.user.is_authenticated:
             request.user.add_recent_post(instance)
 
@@ -118,10 +105,7 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class CommentListCreateView(generics.ListCreateAPIView):
-    """
-    GET  — Postning barcha kommentlari
-    POST — Komment yozish (login bo'lganlar)
-    """
+
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def _get_post(self):
@@ -166,12 +150,7 @@ class CommentListCreateView(generics.ListCreateAPIView):
 
 
 class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """
-    GET    — Bitta kommentni ko'rish
-    PUT    — Tahrirlash (faqat egasi)
-    PATCH  — Qisman tahrirlash (faqat egasi)
-    DELETE — Soft delete (faqat egasi)
-    """
+
     serializer_class = CommentSerializer
     permission_classes = [IsOwnerOrReadOnly]
 
@@ -200,7 +179,6 @@ class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class FavoriteListView(generics.ListAPIView):
-    """Login foydalanuvchining sevimli postlari ro'yxati."""
     serializer_class = PostListSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = None
@@ -218,9 +196,6 @@ class FavoriteListView(generics.ListAPIView):
 
 
 class FavoriteToggleView(APIView):
-    """
-    POST — Postni sevimlilarga qo'shish yoki olib tashlash (toggle).
-    """
     permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
@@ -246,12 +221,7 @@ class FavoriteToggleView(APIView):
 
 
 class LikeDislikeView(APIView):
-    """
-    POST — Like yoki Dislike berish.
-           Xuddi shu vote qayta yuborilsa — olib tashlanadi (toggle).
-           Boshqa vote yuborilsa — o'zgartiriladi.
-    Body: { "vote": "like" } yoki { "vote": "dislike" }
-    """
+
     permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
@@ -296,13 +266,13 @@ class LikeDislikeView(APIView):
 
 
 class RecentPostsView(generics.ListAPIView):
-    """Login foydalanuvchining oxirgi ko'rgan postlari (max 10 ta)."""
+
     serializer_class = PostListSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = None
 
     def get_queryset(self):
-        # M2M through table orqali tartib saqlash uchun id bo'yicha tartiblaymiz
+
         through = self.request.user.recent_posts.through
         ordered_ids = list(
             through.objects
@@ -310,7 +280,7 @@ class RecentPostsView(generics.ListAPIView):
             .order_by('-id')
             .values_list('post_id', flat=True)
         )
-        # Queryset-ni shu tartibda qaytarish
+
         posts = Post.objects.filter(id__in=ordered_ids, is_deleted=False).select_related('author')
         post_map = {p.id: p for p in posts}
         return [post_map[pid] for pid in ordered_ids if pid in post_map]

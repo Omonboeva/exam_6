@@ -3,11 +3,7 @@ from django.db import models
 
 
 class CustomUser(AbstractUser):
-    """
-    Kengaytirilgan foydalanuvchi modeli.
-    email — unique, bio va avatar qo'shimcha maydonlar.
-    recent_posts — oxirgi ko'rilgan postlar (posts.Post ga ManyToMany).
-    """
+
     email = models.EmailField(unique=True)
     bio = models.TextField(blank=True, null=True, verbose_name="Haqida")
     avatar = models.ImageField(
@@ -19,7 +15,7 @@ class CustomUser(AbstractUser):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Oxirgi ko'rilgan postlar
+
     recent_posts = models.ManyToManyField(
         'posts.Post',
         blank=True,
@@ -39,11 +35,7 @@ class CustomUser(AbstractUser):
         return self.username
 
     def add_recent_post(self, post):
-        """
-        Postni oxirgi ko'rilganlarga qo'shadi.
-        Dublikatni olib tashlab qayta qo'shadi (eng yangi qilib).
-        MAX_RECENT_POSTS dan oshsa, eng eskisini o'chiradi.
-        """
+
         from django.conf import settings
         max_count = getattr(settings, 'MAX_RECENT_POSTS', 10)
 

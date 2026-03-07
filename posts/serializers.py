@@ -5,7 +5,7 @@ from .models import Post, Comment, Favorite, Like
 
 
 class PostListSerializer(serializers.ModelSerializer):
-    """Postlar ro'yxati uchun — engil, qisqa."""
+
     author_username = serializers.CharField(source='author.username', read_only=True)
     like_count = serializers.SerializerMethodField()
     dislike_count = serializers.SerializerMethodField()
@@ -30,7 +30,7 @@ class PostListSerializer(serializers.ModelSerializer):
 
 
 class PostDetailSerializer(serializers.ModelSerializer):
-    """Bitta postni to'liq ko'rish."""
+
     author = serializers.SerializerMethodField()
     like_count = serializers.SerializerMethodField()
     dislike_count = serializers.SerializerMethodField()
@@ -69,7 +69,7 @@ class PostDetailSerializer(serializers.ModelSerializer):
 
 
 class PostCreateUpdateSerializer(serializers.ModelSerializer):
-    """Post yaratish va tahrirlash."""
+
     class Meta:
         model = Post
         fields = ['id', 'title', 'content', 'image']

@@ -7,19 +7,19 @@ from .models import Post
 
 
 class PostFilter(django_filters.FilterSet):
-    # ?author=ali_karimov
+
     author = django_filters.CharFilter(
         field_name='author__username',
         lookup_expr='iexact',
         label='Muallif username',
     )
-    # ?created_after=2024-01-01
+
     created_after = django_filters.DateFilter(
         field_name='created_at',
         lookup_expr='date__gte',
         label='Shu sanadan keyin',
     )
-    # ?created_before=2024-12-31
+
     created_before = django_filters.DateFilter(
         field_name='created_at',
         lookup_expr='date__lte',
@@ -34,7 +34,7 @@ class PostFilter(django_filters.FilterSet):
 
 class CustomPagination(PageNumberPagination):
     page_size = 10
-    page_size_query_param = 'page_size'  # ?page_size=5 bilan o'zgartiriladi
+    page_size_query_param = 'page_size'
     max_page_size = 100
 
     def get_paginated_response(self, data):
@@ -50,11 +50,6 @@ class CustomPagination(PageNumberPagination):
 
 
 class IsOwnerOrReadOnly(BasePermission):
-    """
-    Xavfsiz metodlar (GET, HEAD, OPTIONS) hammaga ruxsat.
-    O'zgartirish/o'chirish faqat ob'ekt egasiga ruxsat.
-    Ob'ektda 'author' yoki 'user' attributi bo'lishi kerak.
-    """
 
     def has_object_permission(self, request, view, obj):
         if request.method in SAFE_METHODS:
