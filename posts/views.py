@@ -242,7 +242,6 @@ class LikeDislikeView(APIView):
             post=post,
             defaults={'vote': vote},
         )
-
         if not created:
             if like.vote == vote:
                 like.delete()

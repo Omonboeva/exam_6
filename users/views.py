@@ -13,7 +13,6 @@ from .models import CustomUser
 from .serializers import RegisterSerializer, UserProfileSerializer, ChangePasswordSerializer
 
 
-
 def custom_exception_handler(exc, context):
 
     response = drf_exception_handler(exc, context)
