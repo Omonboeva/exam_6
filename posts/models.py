@@ -21,7 +21,6 @@ class Post(models.Model):
     )
     view_count = models.PositiveIntegerField(default=0, verbose_name='Ko\'rishlar soni')
 
-    # Soft delete
     is_deleted = models.BooleanField(default=False, verbose_name='O\'chirilganmi')
     deleted_at = models.DateTimeField(null=True, blank=True)
 
